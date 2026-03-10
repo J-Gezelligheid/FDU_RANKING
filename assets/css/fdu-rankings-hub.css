@@ -1,21 +1,25 @@
-﻿.rankings-hub-shell {
-  --hub-bg: #f2f7ff;
+.rankings-hub-shell {
   --hub-card: #ffffff;
-  --hub-border: #c9d9f1;
-  --hub-accent: #0b4f8a;
-  --hub-accent-soft: #e9f1ff;
-  --hub-muted: #4b5b72;
-  --hub-ink: #1d2735;
+  --hub-border: #dcd6ca;
+  --hub-accent: #355f7a;
+  --hub-accent-soft: #edf3f8;
+  --hub-muted: #5d6672;
+  --hub-ink: #2b333e;
   color: var(--hub-ink);
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 1.2rem 1.45rem;
+  align-items: start;
 }
 
 .rankings-hub-meta {
-  margin-bottom: 1rem;
+  grid-column: 1 / -1;
+  margin-bottom: 0.2rem;
   padding: 1rem 1.1rem;
   border: 1px solid var(--hub-border);
   border-radius: 14px;
-  background: radial-gradient(circle at top right, #e8f2ff 0%, #f8fbff 45%, #eef4ff 100%);
-  box-shadow: 0 10px 20px rgba(29, 39, 53, 0.07);
+  background: linear-gradient(135deg, #f8f6f1 0%, #eff4f8 100%);
+  box-shadow: 0 10px 24px rgba(36, 46, 56, 0.05);
 }
 
 .rankings-hub-note {
@@ -23,16 +27,20 @@
 }
 
 .rankings-hub-toc {
-  margin: 0 0 1.2rem 0;
-  padding: 0.85rem 1rem;
-  border: 1px dashed var(--hub-border);
+  grid-column: 1;
+  position: sticky;
+  top: 5.1rem;
+  margin: 0;
+  padding: 0.88rem 0.95rem;
+  border: 1px solid var(--hub-border);
   border-radius: 12px;
-  background: var(--hub-bg);
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(34, 44, 55, 0.06);
 }
 
 .rankings-hub-toc h3 {
-  margin: 0 0 0.4rem 0;
-  font-size: 1rem;
+  margin: 0 0 0.45rem 0;
+  font-size: 0.96rem;
 }
 
 .rankings-hub-toc ul {
@@ -40,28 +48,37 @@
   padding-left: 1rem;
 }
 
+.rankings-hub-toc li {
+  margin: 0.2rem 0;
+}
+
 .rankings-hub-toc a {
   font-weight: 700;
 }
 
 .rankings-hub-section {
-  margin-bottom: 2rem;
-  scroll-margin-top: 1rem;
+  grid-column: 2;
+  margin: 0;
   border: 1px solid var(--hub-border);
   border-radius: 14px;
-  padding: 0.95rem 1rem 1rem 1rem;
+  padding: 0.95rem 1rem 1rem;
   background: var(--hub-card);
-  box-shadow: 0 8px 20px rgba(29, 39, 53, 0.06);
+  box-shadow: 0 12px 28px rgba(37, 49, 62, 0.05);
+  scroll-margin-top: 5.6rem;
+}
+
+.rankings-hub-section + .rankings-hub-section {
+  margin-top: 0.1rem;
 }
 
 .rankings-hub-section h2 {
-  margin-bottom: 0.25rem;
+  margin: 0.05rem 0 0.25rem 0;
 }
 
 .rankings-hub-submeta {
-  margin: 0.2rem 0 0.3rem 0;
+  margin: 0.15rem 0 0.35rem 0;
   color: var(--hub-muted);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
 }
 
 .rankings-hub-link {
@@ -70,7 +87,7 @@
 
 .rankings-hub-link a {
   display: inline-block;
-  border: 1px solid #a4bce1;
+  border: 1px solid #adc1d3;
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   background: var(--hub-accent-soft);
@@ -79,9 +96,9 @@
 
 .rankings-hub-table-wrap {
   border: 1px solid var(--hub-border);
-  border-radius: 12px;
+  border-radius: 10px;
   overflow-x: auto;
-  background: var(--hub-card);
+  background: #fff;
 }
 
 .rankings-hub-table {
@@ -96,22 +113,37 @@
 
 .rankings-hub-table th,
 .rankings-hub-table td {
-  padding: 0.6rem 0.7rem;
+  padding: 0.62rem 0.7rem;
   text-align: left;
-  border-bottom: 1px solid #e6eef9;
+  border-bottom: 1px solid #ece7de;
 }
 
 .rankings-hub-table tbody tr:nth-child(even) {
-  background: #f9fbff;
+  background: #faf9f7;
 }
 
 .rankings-hub-table td:first-child {
   font-weight: 700;
-  color: #0e578f;
+  color: #2d5670;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1060px) {
+  .rankings-hub-shell {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .rankings-hub-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .rankings-hub-toc,
   .rankings-hub-section {
-    padding: 0.8rem;
+    grid-column: 1;
+  }
+
+  .rankings-hub-toc {
+    position: static;
   }
 }
