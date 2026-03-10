@@ -1,16 +1,16 @@
----
+﻿---
 layout: page
 permalink: /blogs/fdu-rankings/index.html
 title: 复旦周边评分系统总榜
 ---
 
-<link rel="stylesheet" href="/assets/css/fdu-rankings-hub.css">
-<script src="/assets/js/fdu-rankings-hub.js" defer></script>
+<link rel="stylesheet" href="{{ site.url }}/assets/css/fdu-rankings-hub.css">
+<script src="{{ site.url }}/assets/js/fdu-rankings-hub.js" defer></script>
 
 <div class="rankings-hub-shell">
   <section class="rankings-hub-meta">
-    <p><strong>说明：</strong>本页面汇总美食、咖啡、书店三类评分系统。各榜单按均值排序，数据来自同一 Firebase 仓库。</p>
-    <p class="rankings-hub-note">后续你只需要维护这个入口页，不必在主页单独展示三个评分页面。</p>
+    <p><strong>总览：</strong>本页面聚合美食、咖啡、书店三类评分系统。每个榜单按所有人评分均值排序。</p>
+    <p class="rankings-hub-note">目录导航可快速定位到对应类别；若需打分或新增店铺，可点击各分榜入口进入编辑页。</p>
   </section>
 
   <nav class="rankings-hub-toc">
@@ -25,7 +25,7 @@ title: 复旦周边评分系统总榜
   <section id="hub-board-food" class="rankings-hub-section">
     <h2>美食总榜</h2>
     <p class="rankings-hub-submeta">数据状态：<span id="hub-state-food">加载中...</span> | 更新时间：<span id="hub-updated-food">--</span></p>
-    <p class="rankings-hub-link"><a href="/blogs/fdu-food-ranking/">进入美食评分页</a></p>
+    <p class="rankings-hub-link"><a href="{{ site.url }}/blogs/fdu-food-ranking/">进入美食评分页</a></p>
     <div class="rankings-hub-table-wrap">
       <table class="rankings-hub-table">
         <thead>
@@ -45,7 +45,7 @@ title: 复旦周边评分系统总榜
   <section id="hub-board-coffee" class="rankings-hub-section">
     <h2>咖啡总榜</h2>
     <p class="rankings-hub-submeta">数据状态：<span id="hub-state-coffee">加载中...</span> | 更新时间：<span id="hub-updated-coffee">--</span></p>
-    <p class="rankings-hub-link"><a href="/blogs/fdu-coffee-ranking/">进入咖啡评分页</a></p>
+    <p class="rankings-hub-link"><a href="{{ site.url }}/blogs/fdu-coffee-ranking/">进入咖啡评分页</a></p>
     <div class="rankings-hub-table-wrap">
       <table class="rankings-hub-table">
         <thead>
@@ -65,7 +65,7 @@ title: 复旦周边评分系统总榜
   <section id="hub-board-bookstore" class="rankings-hub-section">
     <h2>书店总榜</h2>
     <p class="rankings-hub-submeta">数据状态：<span id="hub-state-bookstore">加载中...</span> | 更新时间：<span id="hub-updated-bookstore">--</span></p>
-    <p class="rankings-hub-link"><a href="/blogs/fdu-bookstore-ranking/">进入书店评分页</a></p>
+    <p class="rankings-hub-link"><a href="{{ site.url }}/blogs/fdu-bookstore-ranking/">进入书店评分页</a></p>
     <div class="rankings-hub-table-wrap">
       <table class="rankings-hub-table">
         <thead>

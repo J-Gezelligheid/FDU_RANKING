@@ -1,11 +1,11 @@
----
+﻿---
 layout: page
 permalink: /blogs/fdu-bookstore-ranking/index.html
 title: 复旦周边书店评分排行榜
 ---
 
-<link rel="stylesheet" href="/assets/css/fdu-food-ranking.css">
-<script src="/assets/js/fdu-food-ranking.js" defer></script>
+<link rel="stylesheet" href="{{ site.url }}/assets/css/fdu-food-ranking.css">
+<script src="{{ site.url }}/assets/js/fdu-food-ranking.js" defer></script>
 
 {% assign board = site.data.fdu_bookstore_ranking %}
 
@@ -13,7 +13,7 @@ title: 复旦周边书店评分排行榜
   <section class="food-board-meta">
     <p><strong>更新时间：</strong> `{{ board.updated_at }}` (UTC)</p>
     <p class="food-board-note">支持国权路、三号湾、五角场三个区域。你可以自行新增书店，所有已记录评分按均值自动更新总榜。</p>
-    <p class="food-board-note">榜单切换：<a href="/blogs/fdu-food-ranking/">美食榜</a> | <a href="/blogs/fdu-coffee-ranking/">咖啡榜</a> | <a href="/blogs/fdu-bookstore-ranking/">书店榜</a></p>
+    <p class="food-board-note">榜单切换：<a href="{{ site.url }}/blogs/fdu-rankings/">总榜页</a> | <a href="{{ site.url }}/blogs/fdu-food-ranking/">美食榜</a> | <a href="{{ site.url }}/blogs/fdu-coffee-ranking/">咖啡榜</a> | <a href="{{ site.url }}/blogs/fdu-bookstore-ranking/">书店榜</a></p>
     <p id="food-board-store-mode" class="food-board-mode"></p>
   </section>
 
@@ -102,3 +102,5 @@ title: 复旦周边书店评分排行榜
 </div>
 
 <script id="ranking-seed" type="application/json">{{ board | jsonify }}</script>
+
+

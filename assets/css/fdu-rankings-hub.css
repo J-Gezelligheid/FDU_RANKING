@@ -1,18 +1,21 @@
-.rankings-hub-shell {
-  --hub-bg: #f6f8fb;
+﻿.rankings-hub-shell {
+  --hub-bg: #f2f7ff;
   --hub-card: #ffffff;
-  --hub-border: #d7deea;
-  --hub-accent: #0f4a7b;
-  --hub-muted: #5a6474;
-  color: #1f2937;
+  --hub-border: #c9d9f1;
+  --hub-accent: #0b4f8a;
+  --hub-accent-soft: #e9f1ff;
+  --hub-muted: #4b5b72;
+  --hub-ink: #1d2735;
+  color: var(--hub-ink);
 }
 
 .rankings-hub-meta {
   margin-bottom: 1rem;
-  padding: 0.85rem 1rem;
+  padding: 1rem 1.1rem;
   border: 1px solid var(--hub-border);
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+  border-radius: 14px;
+  background: radial-gradient(circle at top right, #e8f2ff 0%, #f8fbff 45%, #eef4ff 100%);
+  box-shadow: 0 10px 20px rgba(29, 39, 53, 0.07);
 }
 
 .rankings-hub-note {
@@ -21,7 +24,7 @@
 
 .rankings-hub-toc {
   margin: 0 0 1.2rem 0;
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   border: 1px dashed var(--hub-border);
   border-radius: 12px;
   background: var(--hub-bg);
@@ -37,18 +40,41 @@
   padding-left: 1rem;
 }
 
+.rankings-hub-toc a {
+  font-weight: 700;
+}
+
 .rankings-hub-section {
   margin-bottom: 2rem;
   scroll-margin-top: 1rem;
+  border: 1px solid var(--hub-border);
+  border-radius: 14px;
+  padding: 0.95rem 1rem 1rem 1rem;
+  background: var(--hub-card);
+  box-shadow: 0 8px 20px rgba(29, 39, 53, 0.06);
+}
+
+.rankings-hub-section h2 {
+  margin-bottom: 0.25rem;
 }
 
 .rankings-hub-submeta {
-  margin: 0.2rem 0 0.2rem 0;
+  margin: 0.2rem 0 0.3rem 0;
   color: var(--hub-muted);
+  font-size: 0.95rem;
 }
 
 .rankings-hub-link {
   margin: 0 0 0.55rem 0;
+}
+
+.rankings-hub-link a {
+  display: inline-block;
+  border: 1px solid #a4bce1;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  background: var(--hub-accent-soft);
+  color: var(--hub-accent);
 }
 
 .rankings-hub-table-wrap {
@@ -65,16 +91,27 @@
 }
 
 .rankings-hub-table thead {
-  background: #e9f0fb;
+  background: var(--hub-accent-soft);
 }
 
 .rankings-hub-table th,
 .rankings-hub-table td {
   padding: 0.6rem 0.7rem;
   text-align: left;
-  border-bottom: 1px solid #e8edf5;
+  border-bottom: 1px solid #e6eef9;
 }
 
 .rankings-hub-table tbody tr:nth-child(even) {
-  background: #fbfdff;
+  background: #f9fbff;
+}
+
+.rankings-hub-table td:first-child {
+  font-weight: 700;
+  color: #0e578f;
+}
+
+@media (max-width: 780px) {
+  .rankings-hub-section {
+    padding: 0.8rem;
+  }
 }
