@@ -3,9 +3,9 @@
   if (!seedEl) return;
 
   const AREA_FALLBACK = {
-    "guoquan-road": "国权路",
-    "sanhao-bay": "三号湾",
-    wujiaochang: "五角场",
+    "guoquan-road": "Guoquan Road",
+    "sanhao-bay": "Sanhao Bay",
+    wujiaochang: "Wujiaochang",
   };
 
   let seed = { boards: [] };
@@ -33,20 +33,21 @@
     const key = cleanKey(board && board.key);
     if (!key) return;
 
-    const boardData = board && board.data ? board.data : {};
+    const boardData =
+      board && board.data && typeof board.data === "object" ? board.data : {};
     const firebase = normalizeFirebaseConfig(boardData.firebase);
     const areas = normalizeAreas(boardData.areas);
     const seedShops = buildSeedShops(areas);
 
     let persisted = { shops: [], ratings: [] };
-    let stateText = "本地种子数据";
+    let stateText = "Local seed data";
 
     if (firebase.enabled) {
       try {
         persisted = await fetchRemoteBoard(firebase);
-        stateText = "Firebase 共享数据";
+        stateText = "Firebase shared data";
       } catch (_) {
-        stateText = "Firebase 拉取失败，展示种子数据";
+        stateText = "Firebase fetch failed, showing local seed data";
       }
     }
 
@@ -97,7 +98,7 @@
       const row = document.createElement("tr");
       const cell = document.createElement("td");
       cell.colSpan = 5;
-      cell.textContent = "暂无店铺。";
+      cell.textContent = "No shops yet.";
       row.appendChild(cell);
       tbody.appendChild(row);
       return;
@@ -110,7 +111,9 @@
       row.appendChild(createCell(String(index + 1)));
       row.appendChild(createCell(shop.name));
       row.appendChild(createCell(areaMap[shop.area_id] || shop.area_id));
-      row.appendChild(createCell(bucket.count ? (bucket.sum / bucket.count).toFixed(2) : "--"));
+      row.appendChild(
+        createCell(bucket.count ? (bucket.sum / bucket.count).toFixed(2) : "--")
+      );
       row.appendChild(createCell(String(bucket.count)));
       tbody.appendChild(row);
     });
@@ -167,7 +170,9 @@
     const databaseUrl =
       typeof raw.database_url === "string" ? raw.database_url.trim() : "";
     const dataRoot =
-      typeof raw.data_root === "string" ? raw.data_root.trim().replace(/^\/+|\/+$/g, "") : "";
+      typeof raw.data_root === "string"
+        ? raw.data_root.trim().replace(/^\/+|\/+$/g, "")
+        : "";
     const enabled =
       raw.enabled === true &&
       databaseUrl &&

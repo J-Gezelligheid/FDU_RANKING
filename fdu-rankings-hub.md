@@ -1,6 +1,6 @@
 ﻿---
 layout: page
-permalink: /blogs/fdu-rankings/index.html
+permalink: /rankings/index.html
 title: 复旦周边评分系统总榜
 ---
 
@@ -25,7 +25,7 @@ title: 复旦周边评分系统总榜
   <section id="hub-board-food" class="rankings-hub-section">
     <h2>美食总榜</h2>
     <p class="rankings-hub-submeta">数据状态：<span id="hub-state-food">加载中...</span> | 更新时间：<span id="hub-updated-food">--</span></p>
-    <p class="rankings-hub-link"><a href="{{ site.url }}/blogs/fdu-food-ranking/">进入美食评分页</a></p>
+    <p class="rankings-hub-link"><a href="{{ site.url }}/food/">进入美食评分页</a></p>
     <div class="rankings-hub-table-wrap">
       <table class="rankings-hub-table">
         <thead>
@@ -45,7 +45,7 @@ title: 复旦周边评分系统总榜
   <section id="hub-board-coffee" class="rankings-hub-section">
     <h2>咖啡总榜</h2>
     <p class="rankings-hub-submeta">数据状态：<span id="hub-state-coffee">加载中...</span> | 更新时间：<span id="hub-updated-coffee">--</span></p>
-    <p class="rankings-hub-link"><a href="{{ site.url }}/blogs/fdu-coffee-ranking/">进入咖啡评分页</a></p>
+    <p class="rankings-hub-link"><a href="{{ site.url }}/coffee/">进入咖啡评分页</a></p>
     <div class="rankings-hub-table-wrap">
       <table class="rankings-hub-table">
         <thead>
@@ -65,7 +65,7 @@ title: 复旦周边评分系统总榜
   <section id="hub-board-bookstore" class="rankings-hub-section">
     <h2>书店总榜</h2>
     <p class="rankings-hub-submeta">数据状态：<span id="hub-state-bookstore">加载中...</span> | 更新时间：<span id="hub-updated-bookstore">--</span></p>
-    <p class="rankings-hub-link"><a href="{{ site.url }}/blogs/fdu-bookstore-ranking/">进入书店评分页</a></p>
+    <p class="rankings-hub-link"><a href="{{ site.url }}/bookstore/">进入书店评分页</a></p>
     <div class="rankings-hub-table-wrap">
       <table class="rankings-hub-table">
         <thead>
@@ -104,3 +104,4 @@ title: 复旦周边评分系统总榜
   ]
 }
 </script>
+

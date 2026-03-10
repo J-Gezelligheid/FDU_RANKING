@@ -9,14 +9,16 @@ owner:
   github: J-Gezelligheid
 
 links:
+  - title: Home
+    url: /
   - title: Hub
-    url: /blogs/fdu-rankings/
+    url: /rankings/
   - title: Food
-    url: /blogs/fdu-food-ranking/
+    url: /food/
   - title: Coffee
-    url: /blogs/fdu-coffee-ranking/
+    url: /coffee/
   - title: Bookstore
-    url: /blogs/fdu-bookstore-ranking/
+    url: /bookstore/
 
 timezone: Asia/Shanghai
 future: true
@@ -32,4 +34,6 @@ kramdown:
 
 include: [".htaccess"]
 exclude: ["lib", "config.rb", "Capfile", "config", "log", "Rakefile", "Rakefile.rb", "tmp", "less", "minimal-mistakes.sublime-project", "minimal-mistakes.sublime-workspace"]
+
+
 

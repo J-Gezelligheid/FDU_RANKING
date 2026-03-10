@@ -9,9 +9,9 @@
   const MAX_SYNC_INTERVAL_MS = 60000;
 
   const REQUIRED_AREAS = [
-    { id: "guoquan-road", name: "国权路" },
-    { id: "sanhao-bay", name: "三号湾" },
-    { id: "wujiaochang", name: "五角场" },
+    { id: "guoquan-road", name: "Guoquan Road" },
+    { id: "sanhao-bay", name: "Sanhao Bay" },
+    { id: "wujiaochang", name: "Wujiaochang" },
   ];
 
   const ui = {
@@ -51,7 +51,7 @@
 
   const seedShops = buildSeedShops(areas);
   let storeMode = "local";
-  let storeModeMessage = "本地模式：评分仅保存在当前浏览器。";
+  let storeModeMessage = "Local mode: data is only stored in this browser.";
   let remoteConfig = null;
   let remoteSyncTimer = null;
   let authClient = null;
@@ -88,13 +88,13 @@
         boardRefreshTokenKey
       );
       storeMode = "remote";
-      storeModeMessage = "共享模式（Firebase）：连接中...";
+      storeModeMessage = "Shared mode (Firebase): connecting...";
 
       try {
         await authClient.getIdToken();
         persisted = await readRemoteState();
         persisted = await ensureRemoteSeedShops(persisted);
-        storeModeMessage = "共享模式（Firebase）：所有访客评分实时共享。";
+        storeModeMessage = "Shared mode (Firebase): ratings are live for everyone.";
         startRemoteSync(firebase.syncIntervalMs);
       } catch (error) {
         storeMode = "local";
@@ -102,17 +102,15 @@
         authClient = null;
         persisted = readLocalState();
         storeModeMessage =
-          "Firebase 连接失败（" +
+          "Firebase connection failed (" +
           explainFirebaseError(error) +
-          "），已回退到本地模式（仅当前浏览器可见）。";
-        // Keep detailed diagnostics in console for setup troubleshooting.
+          "), switched back to local mode.";
         // eslint-disable-next-line no-console
-        console.error("[FDU Food Ranking] Firebase init failed:", error);
+        console.error("[FDU Ranking] Firebase init failed:", error);
       }
     } else {
       persisted = readLocalState();
-      storeModeMessage =
-        "本地模式：Firebase 配置未完成，评分仅保存在当前浏览器。";
+      storeModeMessage = "Local mode: Firebase is not fully configured.";
     }
 
     applyPersistedState(persisted);
@@ -163,7 +161,7 @@
       enabled: false,
       databaseUrl: "",
       apiKey: "",
-      dataRoot: "fdu_food_ranking",
+      dataRoot: storageRoot || "fdu_food_ranking",
       syncIntervalMs: DEFAULT_SYNC_INTERVAL_MS,
     };
 
@@ -327,8 +325,7 @@
           detail = "";
         }
         throw new Error(
-          "Anonymous auth failed" +
-            " (status " +
+          "Anonymous auth failed (status " +
             response.status +
             (detail ? ", " + sanitizeFirebaseErrorDetail(detail) : "") +
             ")"
@@ -672,7 +669,7 @@
       const row = document.createElement("tr");
       const cell = document.createElement("td");
       cell.colSpan = 5;
-      cell.textContent = "暂无店铺，请先添加。";
+      cell.textContent = "No shops yet. Add one first.";
       row.appendChild(cell);
       ui.rankingBody.appendChild(row);
       return;
@@ -728,7 +725,7 @@
     if (!ui.ratingShop.options.length) {
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "请先添加店铺";
+      option.textContent = "Please add a shop first.";
       ui.ratingShop.appendChild(option);
     }
   }
@@ -765,7 +762,7 @@
       if (!shopsInArea.length) {
         const empty = document.createElement("li");
         empty.className = "food-area-empty";
-        empty.textContent = "暂无店铺，欢迎添加。";
+        empty.textContent = "No shops yet.";
         list.appendChild(empty);
       } else {
         shopsInArea.forEach(function (shop) {
@@ -783,17 +780,14 @@
           quickRate.type = "button";
           quickRate.className = "food-quick-rate-btn";
           quickRate.setAttribute("data-shop-id", shop.id);
-          quickRate.textContent = "去评分";
+          quickRate.textContent = "Rate";
           top.appendChild(quickRate);
           item.appendChild(top);
 
           const meta = document.createElement("p");
           meta.className = "food-area-shop-meta";
           meta.textContent =
-            "均值: " +
-            formatAvg(bucket) +
-            " | 评分数: " +
-            String(bucket ? bucket.count : 0);
+            "Avg " + formatAvg(bucket) + " | Votes " + String(bucket ? bucket.count : 0);
           item.appendChild(meta);
 
           if (shop.note) {
@@ -837,11 +831,11 @@
         });
 
         if (!shopExists) {
-          setMessage(ui.ratingMessage, "请选择有效店铺。", "error");
+          setMessage(ui.ratingMessage, "Please choose a valid shop.", "error");
           return;
         }
         if (!Number.isInteger(score) || score < 1 || score > 5) {
-          setMessage(ui.ratingMessage, "评分仅支持 1 到 5。", "error");
+          setMessage(ui.ratingMessage, "Score must be between 1 and 5.", "error");
           return;
         }
 
@@ -850,9 +844,8 @@
           shop_id: shopId,
           score: score,
           reviewer: reviewer,
-          reviewer_uid: storeMode === "remote" && authClient
-            ? authClient.getUserId()
-            : "",
+          reviewer_uid:
+            storeMode === "remote" && authClient ? authClient.getUserId() : "",
           created_at: new Date().toISOString(),
         };
 
@@ -866,11 +859,11 @@
             saveLocalState();
             renderAll();
           }
-          setMessage(ui.ratingMessage, "评分已提交，榜单已更新。", "success");
+          setMessage(ui.ratingMessage, "Rating submitted.", "success");
           ui.ratingForm.reset();
           ui.ratingScore.value = "5";
         } catch (_) {
-          setMessage(ui.ratingMessage, "提交失败，请稍后重试。", "error");
+          setMessage(ui.ratingMessage, "Submit failed. Try again later.", "error");
         } finally {
           setFormDisabled(ui.ratingSubmit, false);
         }
@@ -887,7 +880,7 @@
         const owner = cleanText(ui.addShopOwner.value, 30);
 
         if (!name) {
-          setMessage(ui.addShopMessage, "请填写店铺名。", "error");
+          setMessage(ui.addShopMessage, "Please enter a shop name.", "error");
           return;
         }
 
@@ -898,7 +891,7 @@
           );
         });
         if (duplicated) {
-          setMessage(ui.addShopMessage, "该区域已存在同名店铺。", "error");
+          setMessage(ui.addShopMessage, "This shop already exists in the area.", "error");
           return;
         }
 
@@ -907,9 +900,8 @@
           name: name,
           area_id: areaId,
           created_by: owner,
-          created_by_uid: storeMode === "remote" && authClient
-            ? authClient.getUserId()
-            : "",
+          created_by_uid:
+            storeMode === "remote" && authClient ? authClient.getUserId() : "",
           created_at: new Date().toISOString(),
         };
 
@@ -923,11 +915,11 @@
             saveLocalState();
             renderAll();
           }
-          setMessage(ui.addShopMessage, "店铺已添加。", "success");
+          setMessage(ui.addShopMessage, "Shop added.", "success");
           ui.addShopForm.reset();
           ui.addShopArea.value = areaId;
         } catch (_) {
-          setMessage(ui.addShopMessage, "添加失败，请稍后重试。", "error");
+          setMessage(ui.addShopMessage, "Add failed. Try again later.", "error");
         } finally {
           setFormDisabled(ui.addShopSubmit, false);
         }
@@ -993,21 +985,21 @@
     const upper = raw.toUpperCase();
 
     if (upper.indexOf("OPERATION_NOT_ALLOWED") !== -1) {
-      return "Anonymous 登录未开启";
+      return "Anonymous auth is disabled.";
     }
     if (upper.indexOf("API_KEY_INVALID") !== -1) {
-      return "api_key 无效";
+      return "api_key is invalid.";
     }
     if (upper.indexOf("PERMISSION_DENIED") !== -1) {
-      return "数据库规则拒绝访问";
+      return "Database rules denied access.";
     }
     if (upper.indexOf("STATUS 401") !== -1 || upper.indexOf("STATUS 403") !== -1) {
-      return "鉴权或规则拦截(401/403)";
+      return "Auth or rules blocked the request (401/403).";
     }
     if (upper.indexOf("FAILED TO FETCH") !== -1) {
-      return "网络请求失败";
+      return "Network request failed.";
     }
-    return "初始化请求失败";
+    return "Initialization failed.";
   }
 
   function resolveStorageRoot(seedData) {

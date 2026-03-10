@@ -3,34 +3,34 @@
   "areas": [
     {
       "id": "guoquan-road",
-      "name": "国权路",
+      "name": "\u56fd\u6743\u8def",
       "shops": [
         {
           "id": "guoquan-bookstore-sample",
-          "name": "示例书店（可修改）",
-          "note": "可直接在页面里继续新增真实店铺。"
+          "name": "\u793a\u4f8b\u4e66\u5e97\uff08\u53ef\u4fee\u6539\uff09",
+          "note": "\u53ef\u5728\u9875\u9762\u7ee7\u7eed\u65b0\u589e\u771f\u5b9e\u5e97\u94fa\u3002"
         }
       ]
     },
     {
       "id": "sanhao-bay",
-      "name": "三号湾",
+      "name": "\u4e09\u53f7\u6e7e",
       "shops": [
         {
           "id": "sanhao-bookstore-sample",
-          "name": "示例书店（可修改）",
-          "note": "可直接在页面里继续新增真实店铺。"
+          "name": "\u793a\u4f8b\u4e66\u5e97\uff08\u53ef\u4fee\u6539\uff09",
+          "note": "\u53ef\u5728\u9875\u9762\u7ee7\u7eed\u65b0\u589e\u771f\u5b9e\u5e97\u94fa\u3002"
         }
       ]
     },
     {
       "id": "wujiaochang",
-      "name": "五角场",
+      "name": "\u4e94\u89d2\u573a",
       "shops": [
         {
           "id": "wujiaochang-bookstore-sample",
-          "name": "示例书店（可修改）",
-          "note": "可直接在页面里继续新增真实店铺。"
+          "name": "\u793a\u4f8b\u4e66\u5e97\uff08\u53ef\u4fee\u6539\uff09",
+          "note": "\u53ef\u5728\u9875\u9762\u7ee7\u7eed\u65b0\u589e\u771f\u5b9e\u5e97\u94fa\u3002"
         }
       ]
     }

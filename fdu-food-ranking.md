@@ -1,6 +1,6 @@
 ﻿---
 layout: page
-permalink: /blogs/fdu-food-ranking/index.html
+permalink: /food/index.html
 title: 复旦周边美食评分排行榜
 ---
 
@@ -13,7 +13,7 @@ title: 复旦周边美食评分排行榜
   <section class="food-board-meta">
     <p><strong>更新时间：</strong> `{{ board.updated_at }}` (UTC)</p>
     <p class="food-board-note">支持国权路、三号湾、五角场三个区域。你可以自行新增店铺，所有已记录评分按均值自动更新总榜。</p>
-    <p class="food-board-note">榜单切换：<a href="{{ site.url }}/blogs/fdu-rankings/">总榜页</a> | <a href="{{ site.url }}/blogs/fdu-food-ranking/">美食榜</a> | <a href="{{ site.url }}/blogs/fdu-coffee-ranking/">咖啡榜</a> | <a href="{{ site.url }}/blogs/fdu-bookstore-ranking/">书店榜</a></p>
+    <p class="food-board-note">榜单切换：<a href="{{ site.url }}/rankings/">总榜页</a> | <a href="{{ site.url }}/food/">美食榜</a> | <a href="{{ site.url }}/coffee/">咖啡榜</a> | <a href="{{ site.url }}/bookstore/">书店榜</a></p>
     <p id="food-board-store-mode" class="food-board-mode"></p>
   </section>
 
@@ -105,5 +105,6 @@ title: 复旦周边美食评分排行榜
 </div>
 
 <script id="ranking-seed" type="application/json">{{ board | jsonify }}</script>
+
 
 
