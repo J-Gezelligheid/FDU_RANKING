@@ -127,7 +127,8 @@
 }
 
 .food-board-form input,
-.food-board-form select {
+.food-board-form select,
+.food-board-form textarea {
   width: 100%;
   border: 1px solid #d3c7b7;
   border-radius: 8px;
@@ -135,6 +136,11 @@
   box-sizing: border-box;
   background: #fff;
   color: #27313c;
+}
+
+.food-board-form textarea {
+  resize: vertical;
+  min-height: 7rem;
 }
 
 .food-board-form button {
@@ -177,6 +183,92 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.8rem;
+}
+
+.food-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.food-review-editor h3,
+.food-review-feed h3 {
+  margin-top: 0;
+  margin-bottom: 0.45rem;
+}
+
+.food-review-feed > label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+}
+
+.food-review-feed > select {
+  width: 100%;
+  border: 1px solid #d3c7b7;
+  border-radius: 8px;
+  padding: 0.42rem 0.52rem;
+  margin-bottom: 0.55rem;
+}
+
+.food-review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--food-border);
+  border-radius: 10px;
+  background: #fff;
+  max-height: 29rem;
+  overflow: auto;
+}
+
+.food-review-item {
+  padding: 0.68rem 0.72rem 0.75rem;
+  border-bottom: 1px solid #ede5db;
+}
+
+.food-review-item:last-child {
+  border-bottom: none;
+}
+
+.food-review-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.food-review-item-shop {
+  font-weight: 700;
+}
+
+.food-review-item-dish {
+  display: inline-block;
+  border: 1px solid #bed1df;
+  border-radius: 999px;
+  padding: 0.06rem 0.5rem;
+  background: #f2f7fb;
+  color: #244f67;
+  font-size: 0.84rem;
+}
+
+.food-review-item-meta {
+  margin: 0;
+  color: var(--food-muted);
+  font-size: 0.87rem;
+}
+
+.food-review-item-text {
+  margin: 0.34rem 0 0 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.food-review-empty {
+  padding: 0.7rem 0.72rem;
+  color: var(--food-muted);
 }
 
 .food-area-card {
@@ -233,6 +325,10 @@
 
   .food-area-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .food-review-grid {
+    grid-template-columns: 1fr;
   }
 }
 

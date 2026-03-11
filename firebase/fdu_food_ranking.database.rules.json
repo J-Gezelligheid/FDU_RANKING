@@ -13,6 +13,12 @@
           ".write": "auth != null && !data.exists() && ($boardId === 'fdu_food_ranking' || $boardId === 'fdu_coffee_ranking' || $boardId === 'fdu_bookstore_ranking')",
           ".validate": "newData.hasChildren(['id', 'shop_id', 'score', 'created_at']) && newData.child('id').isString() && newData.child('id').val() === $ratingId && newData.child('shop_id').isString() && root.child($boardId + '/shops/' + newData.child('shop_id').val()).exists() && newData.child('score').isNumber() && newData.child('score').val() >= 1 && newData.child('score').val() <= 5 && newData.child('score').val() % 1 === 0 && (!newData.child('reviewer').exists() || (newData.child('reviewer').isString() && newData.child('reviewer').val().length <= 30)) && (!newData.child('reviewer_uid').exists() || (newData.child('reviewer_uid').isString() && newData.child('reviewer_uid').val().length <= 50)) && newData.child('created_at').isString() && newData.child('created_at').val().length <= 40"
         }
+      },
+      "reviews": {
+        "$reviewId": {
+          ".write": "auth != null && !data.exists() && ($boardId === 'fdu_food_ranking' || $boardId === 'fdu_coffee_ranking' || $boardId === 'fdu_bookstore_ranking')",
+          ".validate": "newData.hasChildren(['id', 'shop_id', 'comment', 'created_at']) && newData.child('id').isString() && newData.child('id').val() === $reviewId && newData.child('shop_id').isString() && root.child($boardId + '/shops/' + newData.child('shop_id').val()).exists() && newData.child('comment').isString() && newData.child('comment').val().length > 0 && newData.child('comment').val().length <= 300 && (!newData.child('recommended_item').exists() || (newData.child('recommended_item').isString() && newData.child('recommended_item').val().length <= 40)) && (!newData.child('reviewer').exists() || (newData.child('reviewer').isString() && newData.child('reviewer').val().length <= 30)) && (!newData.child('reviewer_uid').exists() || (newData.child('reviewer_uid').isString() && newData.child('reviewer_uid').val().length <= 50)) && newData.child('created_at').isString() && newData.child('created_at').val().length <= 40"
+        }
       }
     }
   }

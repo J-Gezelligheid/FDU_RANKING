@@ -7,6 +7,7 @@
   const DEFAULT_SYNC_INTERVAL_MS = 15000;
   const MIN_SYNC_INTERVAL_MS = 5000;
   const MAX_SYNC_INTERVAL_MS = 60000;
+  const REVIEW_FILTER_ALL = "__all__";
 
   const REQUIRED_AREAS = [
     { id: "guoquan-road", name: "Guoquan Road" },
@@ -30,6 +31,15 @@
     addShopOwner: document.getElementById("food-add-shop-owner"),
     addShopSubmit: document.getElementById("food-add-shop-submit"),
     addShopMessage: document.getElementById("food-add-shop-message"),
+    reviewForm: document.getElementById("food-review-form"),
+    reviewShop: document.getElementById("food-review-shop"),
+    reviewDish: document.getElementById("food-review-dish"),
+    reviewText: document.getElementById("food-review-text"),
+    reviewUser: document.getElementById("food-review-user"),
+    reviewSubmit: document.getElementById("food-review-submit"),
+    reviewMessage: document.getElementById("food-review-message"),
+    reviewFilter: document.getElementById("food-review-filter"),
+    reviewList: document.getElementById("food-review-list"),
   };
 
   let seed = {};
@@ -59,6 +69,7 @@
   const state = {
     shops: seedShops.slice(),
     ratings: [],
+    reviews: [],
   };
 
   init();
@@ -79,7 +90,7 @@
 
   async function loadState() {
     const firebase = normalizeFirebaseConfig(seed.firebase);
-    let persisted = { shops: [], ratings: [] };
+    let persisted = { shops: [], ratings: [], reviews: [] };
 
     if (firebase.enabled) {
       remoteConfig = firebase;
@@ -94,7 +105,8 @@
         await authClient.getIdToken();
         persisted = await readRemoteState();
         persisted = await ensureRemoteSeedShops(persisted);
-        storeModeMessage = "Shared mode (Firebase): ratings are live for everyone.";
+        storeModeMessage =
+          "Shared mode (Firebase): ratings and reviews are live for everyone.";
         startRemoteSync(firebase.syncIntervalMs);
       } catch (error) {
         storeMode = "local";
@@ -214,12 +226,13 @@
 
     const payload = await response.json();
     if (!payload || typeof payload !== "object") {
-      return { shops: [], ratings: [] };
+      return { shops: [], ratings: [], reviews: [] };
     }
 
     return {
       shops: normalizeRemoteCollection(payload.shops, true),
       ratings: normalizeRemoteCollection(payload.ratings, true),
+      reviews: normalizeRemoteCollection(payload.reviews, true),
     };
   }
 
@@ -417,6 +430,9 @@
     const incomingRatings = Array.isArray(persisted.ratings)
       ? persisted.ratings
       : [];
+    const incomingReviews = Array.isArray(persisted.reviews)
+      ? persisted.reviews
+      : [];
 
     state.shops = mergeShops(seedShops.concat(incomingShops));
     const validShopIds = new Set(
@@ -427,6 +443,9 @@
     state.ratings = normalizeRatings(incomingRatings).filter(function (rating) {
       return validShopIds.has(rating.shop_id);
     });
+    state.reviews = normalizeReviews(incomingReviews).filter(function (review) {
+      return validShopIds.has(review.shop_id);
+    });
 
     saveLocalState();
   }
@@ -434,14 +453,15 @@
   function readLocalState() {
     try {
       const raw = localStorage.getItem(boardLocalStorageKey);
-      if (!raw) return { shops: [], ratings: [] };
+      if (!raw) return { shops: [], ratings: [], reviews: [] };
       const parsed = JSON.parse(raw);
       return {
         shops: Array.isArray(parsed.shops) ? parsed.shops : [],
         ratings: Array.isArray(parsed.ratings) ? parsed.ratings : [],
+        reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       };
     } catch (_) {
-      return { shops: [], ratings: [] };
+      return { shops: [], ratings: [], reviews: [] };
     }
   }
 
@@ -452,6 +472,7 @@
         JSON.stringify({
           shops: state.shops,
           ratings: state.ratings,
+          reviews: state.reviews,
         })
       );
     } catch (_) {
@@ -577,6 +598,39 @@
     return normalized;
   }
 
+  function normalizeReviews(reviews) {
+    if (!Array.isArray(reviews)) return [];
+    const normalized = [];
+
+    reviews.forEach(function (entry) {
+      if (!entry || typeof entry !== "object") return;
+      const shopId = cleanText(entry.shop_id || entry.shopId, 80);
+      const comment = cleanMultilineText(
+        entry.comment || entry.review || "",
+        300
+      );
+      if (!shopId || !comment) return;
+
+      normalized.push({
+        id: toCleanId(entry.id) || createId("review"),
+        shop_id: shopId,
+        recommended_item: cleanText(
+          entry.recommended_item || entry.recommendedItem || entry.dish || "",
+          40
+        ),
+        comment: comment,
+        reviewer: cleanText(entry.reviewer || entry.user || "", 30),
+        reviewer_uid: cleanText(entry.reviewer_uid || entry.user_uid || "", 50),
+        created_at:
+          typeof entry.created_at === "string" && entry.created_at
+            ? entry.created_at
+            : new Date().toISOString(),
+      });
+    });
+
+    return normalized;
+  }
+
   function resolveAreaId(candidate) {
     const clean = toCleanId(candidate);
     if (clean && areaMap[clean]) return clean;
@@ -591,6 +645,17 @@
   function cleanText(value, maxLength) {
     if (typeof value !== "string") return "";
     return value.trim().replace(/\s+/g, " ").slice(0, maxLength);
+  }
+
+  function cleanMultilineText(value, maxLength) {
+    if (typeof value !== "string") return "";
+    const normalized = value
+      .replace(/\r\n/g, "\n")
+      .replace(/\r/g, "\n")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    return normalized.slice(0, maxLength).trim();
   }
 
   function createId(prefix) {
@@ -646,9 +711,11 @@
 
   function renderAll() {
     renderMode();
-    renderShopSelect();
+    renderShopSelects();
     renderRankingTable();
     renderAreaGrid();
+    renderReviewFilter();
+    renderReviewList();
   }
 
   function renderMode() {
@@ -695,9 +762,16 @@
     return cell;
   }
 
-  function renderShopSelect() {
-    if (!ui.ratingShop) return;
-    ui.ratingShop.innerHTML = "";
+  function renderShopSelects() {
+    fillShopSelect(ui.ratingShop, "Please add a shop first.");
+    fillShopSelect(ui.reviewShop, "Please add a shop first.");
+  }
+
+  function fillShopSelect(selectEl, emptyLabel) {
+    if (!selectEl) return;
+
+    const previous = cleanText(selectEl.value, 80);
+    selectEl.innerHTML = "";
 
     areas.forEach(function (area) {
       const group = document.createElement("optgroup");
@@ -718,15 +792,153 @@
         });
 
       if (group.children.length) {
-        ui.ratingShop.appendChild(group);
+        selectEl.appendChild(group);
       }
     });
 
-    if (!ui.ratingShop.options.length) {
+    if (!selectEl.options.length) {
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "Please add a shop first.";
-      ui.ratingShop.appendChild(option);
+      option.textContent = emptyLabel;
+      selectEl.appendChild(option);
+      return;
+    }
+
+    const hasPrevious = Array.prototype.some.call(
+      selectEl.options,
+      function (option) {
+        return option.value === previous;
+      }
+    );
+    if (hasPrevious) {
+      selectEl.value = previous;
+    }
+  }
+
+  function renderReviewFilter() {
+    if (!ui.reviewFilter) return;
+
+    const previous = cleanText(ui.reviewFilter.value, 80) || REVIEW_FILTER_ALL;
+    ui.reviewFilter.innerHTML = "";
+
+    const allOption = document.createElement("option");
+    allOption.value = REVIEW_FILTER_ALL;
+    allOption.textContent = "All shops";
+    ui.reviewFilter.appendChild(allOption);
+
+    state.shops
+      .slice()
+      .sort(function (a, b) {
+        if (a.area_id !== b.area_id) {
+          return String(a.area_id).localeCompare(String(b.area_id), "en");
+        }
+        return a.name.localeCompare(b.name, "zh-Hans-CN");
+      })
+      .forEach(function (shop) {
+        const option = document.createElement("option");
+        option.value = shop.id;
+        const areaName = areaMap[shop.area_id] ? areaMap[shop.area_id].name : "";
+        option.textContent = areaName
+          ? shop.name + " (" + areaName + ")"
+          : shop.name;
+        ui.reviewFilter.appendChild(option);
+      });
+
+    const hasPrevious = Array.prototype.some.call(
+      ui.reviewFilter.options,
+      function (option) {
+        return option.value === previous;
+      }
+    );
+    ui.reviewFilter.value = hasPrevious ? previous : REVIEW_FILTER_ALL;
+  }
+
+  function renderReviewList() {
+    if (!ui.reviewList) return;
+    ui.reviewList.innerHTML = "";
+
+    const selectedShopId =
+      ui.reviewFilter && ui.reviewFilter.value !== REVIEW_FILTER_ALL
+        ? cleanText(ui.reviewFilter.value, 80)
+        : "";
+    const shopById = buildShopMap();
+
+    const filtered = state.reviews
+      .filter(function (review) {
+        return !selectedShopId || review.shop_id === selectedShopId;
+      })
+      .slice()
+      .sort(function (a, b) {
+        return parseTimestamp(b.created_at) - parseTimestamp(a.created_at);
+      });
+
+    if (!filtered.length) {
+      const empty = document.createElement("li");
+      empty.className = "food-review-empty";
+      empty.textContent = "No reviews yet.";
+      ui.reviewList.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(function (review) {
+      const item = document.createElement("li");
+      item.className = "food-review-item";
+
+      const head = document.createElement("div");
+      head.className = "food-review-item-head";
+
+      const shop = document.createElement("span");
+      shop.className = "food-review-item-shop";
+      const shopInfo = shopById[review.shop_id];
+      shop.textContent = shopInfo ? shopInfo.name : review.shop_id;
+      head.appendChild(shop);
+
+      if (review.recommended_item) {
+        const dish = document.createElement("span");
+        dish.className = "food-review-item-dish";
+        dish.textContent = review.recommended_item;
+        head.appendChild(dish);
+      }
+
+      item.appendChild(head);
+
+      const meta = document.createElement("p");
+      meta.className = "food-review-item-meta";
+      meta.textContent =
+        "By " +
+        (review.reviewer || "Anonymous") + " | " + formatDateTime(review.created_at);
+      item.appendChild(meta);
+
+      const text = document.createElement("p");
+      text.className = "food-review-item-text";
+      text.textContent = review.comment;
+      item.appendChild(text);
+
+      ui.reviewList.appendChild(item);
+    });
+  }
+
+  function buildShopMap() {
+    const map = {};
+    state.shops.forEach(function (shop) {
+      map[shop.id] = shop;
+    });
+    return map;
+  }
+
+  function parseTimestamp(value) {
+    if (typeof value !== "string") return 0;
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? ms : 0;
+  }
+
+  function formatDateTime(value) {
+    const ts = parseTimestamp(value);
+    if (!ts) return "--";
+    try {
+      return new Date(ts).toLocaleString();
+    } catch (_) {
+      return new Date(ts).toISOString();
     }
   }
 
@@ -926,6 +1138,74 @@
       });
     }
 
+    if (ui.reviewForm) {
+      ui.reviewForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearMessage(ui.reviewMessage);
+
+        const shopId = cleanText(ui.reviewShop.value, 80);
+        const recommendedItem = cleanText(ui.reviewDish.value, 40);
+        const comment = cleanMultilineText(ui.reviewText.value, 300);
+        const reviewer = cleanText(ui.reviewUser.value, 30);
+        const shopExists = state.shops.some(function (shop) {
+          return shop.id === shopId;
+        });
+
+        if (!shopExists) {
+          setMessage(ui.reviewMessage, "Please choose a valid shop.", "error");
+          return;
+        }
+        if (!comment) {
+          setMessage(ui.reviewMessage, "Please write a review.", "error");
+          return;
+        }
+
+        const newReview = {
+          id: createId("review"),
+          shop_id: shopId,
+          recommended_item: recommendedItem,
+          comment: comment,
+          reviewer: reviewer,
+          reviewer_uid:
+            storeMode === "remote" && authClient ? authClient.getUserId() : "",
+          created_at: new Date().toISOString(),
+        };
+
+        setFormDisabled(ui.reviewSubmit, true);
+        try {
+          if (storeMode === "remote") {
+            await writeRemoteItem("reviews", newReview);
+            await syncRemoteStateSilently();
+          } else {
+            state.reviews.push(newReview);
+            saveLocalState();
+            renderAll();
+          }
+          setMessage(ui.reviewMessage, "Review submitted.", "success");
+          ui.reviewForm.reset();
+          if (ui.reviewShop) ui.reviewShop.value = shopId;
+          if (ui.reviewFilter) {
+            ui.reviewFilter.value = shopId;
+            renderReviewList();
+          }
+        } catch (_) {
+          setMessage(
+            ui.reviewMessage,
+            "Submit failed. Try again later.",
+            "error"
+          );
+        } finally {
+          setFormDisabled(ui.reviewSubmit, false);
+        }
+      });
+    }
+
+    if (ui.reviewFilter) {
+      ui.reviewFilter.addEventListener("change", function () {
+        renderReviewList();
+      });
+    }
+
     if (ui.areaGrid) {
       ui.areaGrid.addEventListener("click", function (event) {
         const target = event.target;
@@ -933,6 +1213,11 @@
         const shopId = target.getAttribute("data-shop-id");
         if (!shopId || !ui.ratingShop) return;
         ui.ratingShop.value = shopId;
+        if (ui.reviewShop) ui.reviewShop.value = shopId;
+        if (ui.reviewFilter) {
+          ui.reviewFilter.value = shopId;
+          renderReviewList();
+        }
 
         const rateSection = document.getElementById("food-board-rate");
         if (rateSection) {
@@ -1016,3 +1301,4 @@
     return normalized || "fdu_food_ranking";
   }
 })();
+
